@@ -1,0 +1,24 @@
+{
+  "name": "dv-middleware",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/pg": "^8.23.1"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "elysia": "^1.4.32",
+    "ioredis": "^6.1.0",
+    "mongodb": "^7.9.1",
+    "mysql2": "^3.24.6",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}

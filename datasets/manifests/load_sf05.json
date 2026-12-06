@@ -1,0 +1,35 @@
+{
+  "sf": "0.5",
+  "generatedAt": "2026-12-01T02:34:27.941Z",
+  "counts": {
+    "postgres": {
+      "customer": 75000,
+      "orders": 750000
+    },
+    "mysql": {
+      "lineitem": 2999671,
+      "part": 100000,
+      "partsupp": 400000,
+      "supplier": 5000,
+      "nation": 25,
+      "region": 5
+    },
+    "mongodb": {
+      "customer_ext": 75000,
+      "order_ext": 750000
+    },
+    "redis": {
+      "keys": 175000
+    }
+  },
+  "csvRows": {
+    "customer": 75000,
+    "orders": 750000,
+    "lineitem": 2999671,
+    "part": 100000,
+    "partsupp": 400000,
+    "supplier": 5000,
+    "nation": 25,
+    "region": 5
+  }
+}

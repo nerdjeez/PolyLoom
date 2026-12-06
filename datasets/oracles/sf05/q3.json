@@ -1,0 +1,93 @@
+{
+  "scenario": "q3",
+  "sf": "0.5",
+  "rowCount": 100,
+  "sha256": "bf85bf85362ca8e083eac02c6ff0792f9a41c8cfe02613cd92fb081ca0fb9d29",
+  "checksum": "sha256:bf85bf85362ca8e083eac02c6ff0792f9a41c8cfe02613cd92fb081ca0fb9d29",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.segment": "string",
+    "customer.tier": "string",
+    "order.order_id": "int",
+    "order.status": "string",
+    "lineitem.line_number": "int",
+    "lineitem.part_id": "int",
+    "part.name": "string",
+    "part.brand": "string",
+    "lineitem.quantity": "decimal",
+    "lineitem.extended_price": "decimal",
+    "part.stock": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 37993,
+      "customer.segment": "retail",
+      "customer.tier": "gold",
+      "order.order_id": 326,
+      "order.status": "paid",
+      "lineitem.line_number": 4,
+      "lineitem.part_id": 42418,
+      "part.name": "tan sandy pink cyan beige",
+      "part.brand": "Brand#35",
+      "lineitem.quantity": 5,
+      "lineitem.extended_price": 6802.05,
+      "part.stock": 549
+    },
+    {
+      "customer.customer_id": 45073,
+      "customer.segment": "retail",
+      "customer.tier": "platinum",
+      "order.order_id": 420,
+      "order.status": "paid",
+      "lineitem.line_number": 1,
+      "lineitem.part_id": 50443,
+      "part.name": "royal pale antique misty lemon",
+      "part.brand": "Brand#15",
+      "lineitem.quantity": 5,
+      "lineitem.extended_price": 6967.2,
+      "part.stock": 743
+    },
+    {
+      "customer.customer_id": 48527,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 768,
+      "order.status": "paid",
+      "lineitem.line_number": 2,
+      "lineitem.part_id": 8931,
+      "part.name": "white almond smoke aquamarine deep",
+      "part.brand": "Brand#33",
+      "lineitem.quantity": 2,
+      "lineitem.extended_price": 3679.86,
+      "part.stock": 345
+    },
+    {
+      "customer.customer_id": 59776,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 1153,
+      "order.status": "paid",
+      "lineitem.line_number": 7,
+      "lineitem.part_id": 95917,
+      "part.name": "light violet midnight red lawn",
+      "part.brand": "Brand#14",
+      "lineitem.quantity": 5,
+      "lineitem.extended_price": 9564.55,
+      "part.stock": 861
+    },
+    {
+      "customer.customer_id": 52534,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 1827,
+      "order.status": "paid",
+      "lineitem.line_number": 4,
+      "lineitem.part_id": 63244,
+      "part.name": "moccasin khaki ivory white mint",
+      "part.brand": "Brand#32",
+      "lineitem.quantity": 4,
+      "lineitem.extended_price": 4828.96,
+      "part.stock": 511
+    }
+  ]
+}

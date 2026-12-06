@@ -1,0 +1,107 @@
+{
+  "id": "q4",
+  "title": "Q4 — Cross-source aggregation, sort, limit (GROUP BY segment×priority, ORDER BY revenue DESC, LIMIT 10)",
+  "type": "read",
+  "sources": ["postgres", "mongodb"],
+  "unified": {
+    "from": "order",
+    "join": [
+      { "entity": "customer", "on": "order.customer_id = customer.customer_id" }
+    ],
+    "where": {
+      "order.total": { "gt": 300000 },
+      "order.priority": { "in": ["1-URGENT", "2-HIGH"] }
+    },
+    "select": ["customer.segment", "order.priority", "revenue", "order_count"],
+    "aggregate": [
+      { "fn": "sum", "field": "order.total", "as": "revenue" },
+      { "fn": "count", "as": "order_count" }
+    ],
+    "groupBy": ["customer.segment", "order.priority"],
+    "orderBy": [
+      { "field": "revenue", "direction": "desc" },
+      { "field": "customer.segment", "direction": "asc" },
+      { "field": "order.priority", "direction": "asc" }
+    ],
+    "limit": 10
+  },
+  "nativePlan": {
+    "steps": [
+      {
+        "id": "pg_orders",
+        "source": "postgres",
+        "kind": "sql",
+        "sql": "SELECT o_custkey AS customer_id, o_orderpriority AS priority, SUM(o_totalprice) AS revenue, COUNT(*) AS order_count FROM orders WHERE o_totalprice > 300000 AND o_orderpriority IN ('1-URGENT','2-HIGH') GROUP BY o_custkey, o_orderpriority",
+        "outputMap": {
+          "customer_id": "customer.customer_id",
+          "priority": "order.priority",
+          "revenue": "revenue",
+          "order_count": "order_count"
+        }
+      },
+      {
+        "id": "mongo_customers",
+        "source": "mongodb",
+        "kind": "mongo",
+        "collection": "customer_ext",
+        "pipeline": [
+          { "$match": { "segment": { "$in": ["retail", "wholesale", "enterprise", "public"] } } },
+          { "$project": { "_id": 0, "customer_id": 1, "segment": 1 } }
+        ],
+        "outputMap": {
+          "customer_id": "customer.customer_id",
+          "segment": "customer.segment"
+        }
+      }
+    ],
+    "merge": [
+      {
+        "op": "hashJoin",
+        "left": "pg_orders",
+        "right": "mongo_customers",
+        "on": [{ "left": "customer.customer_id", "right": "customer.customer_id" }]
+      },
+      {
+        "op": "aggregate",
+        "groupBy": ["customer.segment", "order.priority"],
+        "aggs": [
+          { "fn": "sum", "field": "revenue", "as": "revenue" },
+          { "fn": "sum", "field": "order_count", "as": "order_count" }
+        ]
+      },
+      {
+        "op": "sort",
+        "by": [
+          { "field": "revenue", "direction": "desc" },
+          { "field": "customer.segment", "direction": "asc" },
+          { "field": "order.priority", "direction": "asc" }
+        ]
+      },
+      { "op": "limit", "n": 10 },
+      { "op": "project", "fields": ["customer.segment", "order.priority", "revenue", "order_count"] }
+    ]
+  },
+  "etl": {
+    "sql": "SELECT segment, priority, SUM(total) AS revenue, COUNT(*) AS order_count FROM dv_etl.order_flat WHERE total > 300000 AND priority IN ('1-URGENT','2-HIGH') GROUP BY segment, priority ORDER BY revenue DESC, segment ASC, priority ASC LIMIT 10",
+    "outputMap": {
+      "segment": "customer.segment",
+      "priority": "order.priority",
+      "revenue": "revenue",
+      "order_count": "order_count"
+    }
+  },
+  "expected": {
+    "fields": {
+      "customer.segment": "string",
+      "order.priority": "string",
+      "revenue": "decimal",
+      "order_count": "int"
+    },
+    "orderBy": [
+      { "field": "revenue", "direction": "desc" },
+      { "field": "customer.segment", "direction": "asc" },
+      { "field": "order.priority", "direction": "asc" }
+    ],
+    "numericTolerance": 1e-5
+  }
+}

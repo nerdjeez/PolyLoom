@@ -1,0 +1,119 @@
+# =============================================================================
+# dv-middleware — 4 DBMS benchmark stack (Wave 1A: infra-db-agent)
+# Network : dv-net (bridge, nama persis "dv-net", interface host br-dvnet)
+# CPU_MAP : PG=0-3 | MySQL=4-7 | Mongo=12,13 | Redis=14 (lihat scripts/cpu-map.env)
+# RAM cap : PG=2g | MySQL=2g | Mongo=2g | Redis=1g (memswap_limit == mem_limit)
+# =============================================================================
+
+name: dv-middleware
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dv-postgres
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - max_connections=100
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: dv_rel
+    ports:
+      - "5432:5432"
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpuset: "0-3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d dv_rel"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - dv-net
+
+  mysql:
+    image: mysql:8.4
+    container_name: dv-mysql
+    command:
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=100
+    environment:
+      MYSQL_ROOT_PASSWORD: password123
+      MYSQL_DATABASE: dv_mysql
+    ports:
+      - "3306:3306"
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpuset: "4-7"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -ppassword123 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 40s
+    networks:
+      - dv-net
+
+  mongodb:
+    image: mongo:7.0
+    container_name: dv-mongo
+    command:
+      - mongod
+      - --wiredTigerCacheSizeGB
+      - "1"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+    ports:
+      - "27017:27017"
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpuset: "12,13"
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username admin --password password123 --authenticationDatabase admin --eval 'db.adminCommand({ping:1}).ok' | grep -q 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 30s
+    networks:
+      - dv-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: dv-redis
+    command:
+      - redis-server
+      - --maxmemory
+      - 768mb
+      - --maxmemory-policy
+      - noeviction
+      - --appendonly
+      - "yes"
+    ports:
+      - "6379:6379"
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpuset: "14"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      - dv-net
+
+networks:
+  dv-net:
+    name: dv-net
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-dvnet

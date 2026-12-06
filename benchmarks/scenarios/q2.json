@@ -1,0 +1,110 @@
+{
+  "id": "q2",
+  "title": "Q2 — 2-source join PostgreSQL × MongoDB (order.total > 300000, segment retail, LIMIT 100)",
+  "type": "read",
+  "sources": ["postgres", "mongodb"],
+  "unified": {
+    "from": "order",
+    "join": [
+      { "entity": "customer", "on": "order.customer_id = customer.customer_id" }
+    ],
+    "where": {
+      "order.total": { "gt": 300000 },
+      "customer.segment": "retail",
+      "order.status": { "in": ["paid", "shipped"] }
+    },
+    "select": [
+      "customer.customer_id", "customer.name", "customer.email", "customer.segment",
+      "order.order_id", "order.total", "order.status"
+    ],
+    "orderBy": [
+      { "field": "order.total", "direction": "desc" },
+      { "field": "order.order_id", "direction": "asc" }
+    ],
+    "limit": 100
+  },
+  "nativePlan": {
+    "steps": [
+      {
+        "id": "pg_orders",
+        "source": "postgres",
+        "kind": "sql",
+        "sql": "SELECT c.c_custkey AS customer_id, c.c_name AS name, o.o_orderkey AS order_id, o.o_totalprice AS total FROM orders o JOIN customer c ON c.c_custkey = o.o_custkey WHERE o.o_totalprice > 300000",
+        "outputMap": {
+          "customer_id": "customer.customer_id",
+          "name": "customer.name",
+          "order_id": "order.order_id",
+          "total": "order.total"
+        }
+      },
+      {
+        "id": "mongo_orders",
+        "source": "mongodb",
+        "kind": "mongo",
+        "collection": "order_ext",
+        "pipeline": [
+          { "$match": { "status": { "$in": ["paid", "shipped"] } } },
+          { "$lookup": { "from": "customer_ext", "localField": "customer_id", "foreignField": "customer_id", "as": "cust" } },
+          { "$unwind": "$cust" },
+          { "$match": { "cust.segment": "retail" } },
+          { "$project": { "_id": 0, "order_id": 1, "customer_id": 1, "status": 1, "email": "$cust.email", "segment": "$cust.segment" } }
+        ],
+        "outputMap": {
+          "order_id": "order.order_id",
+          "customer_id": "customer.customer_id",
+          "status": "order.status",
+          "email": "customer.email",
+          "segment": "customer.segment"
+        }
+      }
+    ],
+    "merge": [
+      {
+        "op": "hashJoin",
+        "left": "pg_orders",
+        "right": "mongo_orders",
+        "on": [
+          { "left": "order.order_id", "right": "order.order_id" },
+          { "left": "customer.customer_id", "right": "customer.customer_id" }
+        ]
+      },
+      { "op": "sort", "by": [{ "field": "order.total", "direction": "desc" }, { "field": "order.order_id", "direction": "asc" }] },
+      { "op": "limit", "n": 100 },
+      {
+        "op": "project",
+        "fields": [
+          "customer.customer_id", "customer.name", "customer.email", "customer.segment",
+          "order.order_id", "order.total", "order.status"
+        ]
+      }
+    ]
+  },
+  "etl": {
+    "sql": "SELECT customer_id, customer_name AS name, email, segment, order_id, total, status FROM dv_etl.order_flat WHERE total > 300000 AND segment = 'retail' AND status IN ('paid','shipped') ORDER BY total DESC, order_id ASC LIMIT 100",
+    "outputMap": {
+      "customer_id": "customer.customer_id",
+      "name": "customer.name",
+      "email": "customer.email",
+      "segment": "customer.segment",
+      "order_id": "order.order_id",
+      "total": "order.total",
+      "status": "order.status"
+    }
+  },
+  "expected": {
+    "fields": {
+      "customer.customer_id": "int",
+      "customer.name": "string",
+      "customer.email": "string",
+      "customer.segment": "string",
+      "order.order_id": "int",
+      "order.total": "decimal",
+      "order.status": "string"
+    },
+    "orderBy": [
+      { "field": "order.total", "direction": "desc" },
+      { "field": "order.order_id", "direction": "asc" }
+    ],
+    "numericTolerance": 1e-5
+  }
+}

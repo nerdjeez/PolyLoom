@@ -1,0 +1,93 @@
+{
+  "scenario": "q3",
+  "sf": "1",
+  "rowCount": 100,
+  "sha256": "4b6d9fd84455b85d77e471b2325b426ce3809807dbcda40f2e892ba17560f198",
+  "checksum": "sha256:4b6d9fd84455b85d77e471b2325b426ce3809807dbcda40f2e892ba17560f198",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.segment": "string",
+    "customer.tier": "string",
+    "order.order_id": "int",
+    "order.status": "string",
+    "lineitem.line_number": "int",
+    "lineitem.part_id": "int",
+    "part.name": "string",
+    "part.brand": "string",
+    "lineitem.quantity": "decimal",
+    "lineitem.extended_price": "decimal",
+    "part.stock": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 28547,
+      "customer.segment": "retail",
+      "customer.tier": "silver",
+      "order.order_id": 68,
+      "order.status": "paid",
+      "lineitem.line_number": 1,
+      "lineitem.part_id": 7068,
+      "part.name": "wheat seashell smoke aquamarine violet",
+      "part.brand": "Brand#43",
+      "lineitem.quantity": 3,
+      "lineitem.extended_price": 2925.18,
+      "part.stock": 766
+    },
+    {
+      "customer.customer_id": 127466,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 226,
+      "order.status": "shipped",
+      "lineitem.line_number": 1,
+      "lineitem.part_id": 96909,
+      "part.name": "dark plum puff lemon midnight",
+      "part.brand": "Brand#12",
+      "lineitem.quantity": 4,
+      "lineitem.extended_price": 7623.6,
+      "part.stock": 537
+    },
+    {
+      "customer.customer_id": 127466,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 226,
+      "order.status": "shipped",
+      "lineitem.line_number": 5,
+      "lineitem.part_id": 117956,
+      "part.name": "floral steel chiffon mint wheat",
+      "part.brand": "Brand#34",
+      "lineitem.quantity": 2,
+      "lineitem.extended_price": 3947.9,
+      "part.stock": 388
+    },
+    {
+      "customer.customer_id": 90145,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 420,
+      "order.status": "paid",
+      "lineitem.line_number": 1,
+      "lineitem.part_id": 100885,
+      "part.name": "almond coral rose magenta medium",
+      "part.brand": "Brand#25",
+      "lineitem.quantity": 5,
+      "lineitem.extended_price": 9429.4,
+      "part.stock": 811
+    },
+    {
+      "customer.customer_id": 116326,
+      "customer.segment": "retail",
+      "customer.tier": "silver",
+      "order.order_id": 1283,
+      "order.status": "paid",
+      "lineitem.line_number": 2,
+      "lineitem.part_id": 105334,
+      "part.name": "moccasin firebrick lace spring blanched",
+      "part.brand": "Brand#12",
+      "lineitem.quantity": 1,
+      "lineitem.extended_price": 1339.33,
+      "part.stock": 615
+    }
+  ]
+}

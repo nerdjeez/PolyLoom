@@ -1,0 +1,63 @@
+{
+  "scenario": "q2",
+  "sf": "0.5",
+  "rowCount": 100,
+  "sha256": "3f2a35ad704d181520602b379dea3228836bff6d79915b6b7444e5b5b5c631f8",
+  "checksum": "sha256:3f2a35ad704d181520602b379dea3228836bff6d79915b6b7444e5b5b5c631f8",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.name": "string",
+    "customer.email": "string",
+    "customer.segment": "string",
+    "order.order_id": "int",
+    "order.total": "decimal",
+    "order.status": "string"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 10717,
+      "customer.name": "Customer#000010717",
+      "customer.email": "customer10717@dvbench.example",
+      "customer.segment": "retail",
+      "order.order_id": 1750466,
+      "order.total": 512267.69,
+      "order.status": "shipped"
+    },
+    {
+      "customer.customer_id": 9319,
+      "customer.name": "Customer#000009319",
+      "customer.email": "customer9319@dvbench.example",
+      "customer.segment": "retail",
+      "order.order_id": 2961026,
+      "order.total": 505660.38,
+      "order.status": "shipped"
+    },
+    {
+      "customer.customer_id": 55424,
+      "customer.name": "Customer#000055424",
+      "customer.email": "customer55424@dvbench.example",
+      "customer.segment": "retail",
+      "order.order_id": 1914983,
+      "order.total": 492644.84,
+      "order.status": "shipped"
+    },
+    {
+      "customer.customer_id": 44818,
+      "customer.name": "Customer#000044818",
+      "customer.email": "customer44818@dvbench.example",
+      "customer.segment": "retail",
+      "order.order_id": 1857124,
+      "order.total": 481287.11,
+      "order.status": "paid"
+    },
+    {
+      "customer.customer_id": 67918,
+      "customer.name": "Customer#000067918",
+      "customer.email": "customer67918@dvbench.example",
+      "customer.segment": "retail",
+      "order.order_id": 2120806,
+      "order.total": 480761.17,
+      "order.status": "shipped"
+    }
+  ]
+}

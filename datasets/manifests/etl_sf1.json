@@ -1,0 +1,9 @@
+{
+  "sf": "1",
+  "generatedAt": "2026-12-01T03:16:30.998Z",
+  "counts": {
+    "customer_flat": 150000,
+    "order_flat": 1500000,
+    "lineitem_flat": 6001215
+  }
+}

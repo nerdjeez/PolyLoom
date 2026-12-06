@@ -1,0 +1,93 @@
+{
+  "scenario": "q3",
+  "sf": "0.1",
+  "rowCount": 100,
+  "sha256": "3128886183f129f07a20c0fac9ac14e55618d71886ff2246f96f7e736c0a1f20",
+  "checksum": "sha256:3128886183f129f07a20c0fac9ac14e55618d71886ff2246f96f7e736c0a1f20",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.segment": "string",
+    "customer.tier": "string",
+    "order.order_id": "int",
+    "order.status": "string",
+    "lineitem.line_number": "int",
+    "lineitem.part_id": "int",
+    "part.name": "string",
+    "part.brand": "string",
+    "lineitem.quantity": "decimal",
+    "lineitem.extended_price": "decimal",
+    "part.stock": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 9706,
+      "customer.segment": "retail",
+      "customer.tier": "gold",
+      "order.order_id": 768,
+      "order.status": "paid",
+      "lineitem.line_number": 2,
+      "lineitem.part_id": 1787,
+      "part.name": "lemon indian azure orange steel",
+      "part.brand": "Brand#54",
+      "lineitem.quantity": 2,
+      "lineitem.extended_price": 3377.56,
+      "part.stock": 559
+    },
+    {
+      "customer.customer_id": 11911,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 1888,
+      "order.status": "shipped",
+      "lineitem.line_number": 5,
+      "lineitem.part_id": 15951,
+      "part.name": "burlywood blush purple lemon sky",
+      "part.brand": "Brand#23",
+      "lineitem.quantity": 4,
+      "lineitem.extended_price": 7467.8,
+      "part.stock": 315
+    },
+    {
+      "customer.customer_id": 9350,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 2690,
+      "order.status": "paid",
+      "lineitem.line_number": 6,
+      "lineitem.part_id": 18804,
+      "part.name": "blush tomato almond moccasin misty",
+      "part.brand": "Brand#34",
+      "lineitem.quantity": 3,
+      "lineitem.extended_price": 5168.4,
+      "part.stock": 505
+    },
+    {
+      "customer.customer_id": 8063,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 3460,
+      "order.status": "paid",
+      "lineitem.line_number": 2,
+      "lineitem.part_id": 7337,
+      "part.name": "lemon frosted papaya red blanched",
+      "part.brand": "Brand#14",
+      "lineitem.quantity": 3,
+      "lineitem.extended_price": 3732.99,
+      "part.stock": 94
+    },
+    {
+      "customer.customer_id": 9233,
+      "customer.segment": "retail",
+      "customer.tier": "gold",
+      "order.order_id": 4034,
+      "order.status": "shipped",
+      "lineitem.line_number": 6,
+      "lineitem.part_id": 4929,
+      "part.name": "papaya grey medium steel forest",
+      "part.brand": "Brand#54",
+      "lineitem.quantity": 5,
+      "lineitem.extended_price": 9169.6,
+      "part.stock": 340
+    }
+  ]
+}

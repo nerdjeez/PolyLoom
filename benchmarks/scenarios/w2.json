@@ -1,0 +1,58 @@
+{
+  "id": "w2",
+  "title": "W2 — tulis dengan fault injection MongoDB (saga, kompensasi, retry outbox, tanpa duplikasi)",
+  "type": "write",
+  "sources": ["postgres", "mongodb"],
+  "iterations": { "warmup": 5, "measuredMin": 10, "measuredMax": 30 },
+  "faultFlow": true,
+  "mutationTemplate": {
+    "operations": [
+      {
+        "entity": "customer",
+        "op": "insert",
+        "values": {
+          "customer_id": "{{customerId}}",
+          "name": "{{customerName}}",
+          "address": "Jl. Benchmark W2",
+          "nation_id": 15,
+          "phone": "25-000-000-0000",
+          "acctbal": 1234.56,
+          "market_segment": "BUILDING",
+          "email": "{{email}}",
+          "segment": "retail"
+        }
+      },
+      {
+        "entity": "order",
+        "op": "insert",
+        "values": {
+          "order_id": "{{orderId}}",
+          "customer_id": "{{customerId}}",
+          "total": 500000.0,
+          "order_date": "1996-01-02",
+          "priority": "1-URGENT",
+          "core_status": "O",
+          "status": "paid",
+          "history": [{ "event": "created", "source": "w2" }]
+        }
+      },
+      {
+        "entity": "order",
+        "op": "update",
+        "key": { "order_id": "{{orderId}}" },
+        "values": { "status": "shipped" }
+      }
+    ]
+  },
+  "probe": {
+    "entity": "customer",
+    "keyFields": ["customer_id"],
+    "expectAfterCommit": { "postgres": 1, "mongodb": 1 },
+    "expectAfterCompensation": { "postgres": 0, "mongodb": 0 }
+  },
+  "fault": {
+    "target": "mongodb.write",
+    "mode": "fail",
+    "count": 1
+  }
+}

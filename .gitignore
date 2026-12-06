@@ -1,0 +1,71 @@
+# dependencies (bun install)
+node_modules
+
+# output
+out
+dist
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+# --- dv-middleware benchmark artifacts ---
+# Data TPC-H / sintetis / hasil generate: regenerate via scripts/datasets (jangan commit data besar)
+datasets/tpch_sf*/
+datasets/synthetic/
+datasets/oracles/*.duckdb
+datasets/synth/*.csv
+datasets/synth/*.jsonl
+datasets/synth/_meta.json
+datasets/northwind/*.csv
+datasets/oracle/
+datasets/tmp/
+# yang DI-COMMIT: generator, skema, manifest checksum, README
+!datasets/manifests/
+!datasets/manifests/**
+# marker state runtime (ditulis load-all.ts; jangan di-commit)
+datasets/manifests/active_sf.txt
+!datasets/northwind/schema.sql
+!datasets/northwind/seed.sql
+!datasets/README.md
+
+# runtime mediator
+.data/
+.run/
+*.pid
+
+# hasil benchmark (raw JSONL/log besar tidak di-commit; ringkasan ke docs/)
+results/
+
+# cache bun lokal (jika BUN_INSTALL_CACHE_DIR dipakai)
+.bun-cache
+
+# marker orchestrator Wave 0
+.wave0-done
+
+# lock file LibreOffice saat dokumen docs/ dibuka
+docs/.~lock.*#

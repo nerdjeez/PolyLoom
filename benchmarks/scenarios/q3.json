@@ -1,0 +1,152 @@
+{
+  "id": "q3",
+  "title": "Q3 — 4-source join multi-kunci (PG × MySQL × MongoDB × Redis)",
+  "type": "read",
+  "sources": ["postgres", "mysql", "mongodb", "redis"],
+  "unified": {
+    "from": "order",
+    "join": [
+      { "entity": "customer", "on": "order.customer_id = customer.customer_id" },
+      { "entity": "lineitem", "on": "order.order_id = lineitem.order_id" },
+      { "entity": "part", "on": "lineitem.part_id = part.part_id" }
+    ],
+    "where": {
+      "order.total": { "gt": 300000 },
+      "customer.segment": "retail",
+      "lineitem.quantity": { "lte": 5 }
+    },
+    "select": [
+      "customer.customer_id", "customer.segment", "customer.tier",
+      "order.order_id", "order.status",
+      "lineitem.line_number", "lineitem.part_id", "part.name", "part.brand",
+      "lineitem.quantity", "lineitem.extended_price", "part.stock"
+    ],
+    "orderBy": [
+      { "field": "order.order_id", "direction": "asc" },
+      { "field": "lineitem.line_number", "direction": "asc" },
+      { "field": "lineitem.part_id", "direction": "asc" }
+    ],
+    "limit": 100
+  },
+  "nativePlan": {
+    "steps": [
+      {
+        "id": "pg_orders",
+        "source": "postgres",
+        "kind": "sql",
+        "sql": "SELECT o.o_orderkey AS order_id, o.o_custkey AS customer_id, o.o_totalprice AS total FROM orders o WHERE o.o_totalprice > 300000",
+        "outputMap": {
+          "order_id": "order.order_id",
+          "customer_id": "order.customer_id",
+          "total": "order.total"
+        }
+      },
+      {
+        "id": "mysql_lines",
+        "source": "mysql",
+        "kind": "sql",
+        "sql": "SELECT l.l_orderkey AS order_id, l.l_linenumber AS line_number, l.l_partkey AS part_id, l.l_quantity AS quantity, l.l_extendedprice AS extended_price, p.p_name AS part_name, p.p_brand AS part_brand FROM lineitem l JOIN part p ON p.p_partkey = l.l_partkey WHERE l.l_quantity <= 5",
+        "outputMap": {
+          "order_id": "lineitem.order_id",
+          "line_number": "lineitem.line_number",
+          "part_id": "lineitem.part_id",
+          "quantity": "lineitem.quantity",
+          "extended_price": "lineitem.extended_price",
+          "part_name": "part.name",
+          "part_brand": "part.brand"
+        }
+      },
+      {
+        "id": "mongo_orders",
+        "source": "mongodb",
+        "kind": "mongo",
+        "collection": "order_ext",
+        "pipeline": [
+          { "$lookup": { "from": "customer_ext", "localField": "customer_id", "foreignField": "customer_id", "as": "cust" } },
+          { "$unwind": "$cust" },
+          { "$match": { "cust.segment": "retail" } },
+          { "$project": { "_id": 0, "order_id": 1, "customer_id": 1, "status": 1, "segment": "$cust.segment" } }
+        ],
+        "outputMap": {
+          "order_id": "order.order_id",
+          "customer_id": "customer.customer_id",
+          "status": "order.status",
+          "segment": "customer.segment"
+        }
+      }
+    ],
+    "merge": [
+      {
+        "op": "hashJoin",
+        "left": "pg_orders",
+        "right": "mongo_orders",
+        "on": [{ "left": "order.order_id", "right": "order.order_id" }]
+      },
+      {
+        "op": "hashJoin",
+        "left": "result",
+        "right": "mysql_lines",
+        "on": [{ "left": "order.order_id", "right": "lineitem.order_id" }]
+      },
+      { "op": "redisLookup", "entity": "customer", "keysFrom": { "step": "result", "field": "customer.customer_id" }, "attrs": ["tier"] },
+      { "op": "redisLookup", "entity": "part", "keysFrom": { "step": "result", "field": "lineitem.part_id" }, "attrs": ["stock"] },
+      {
+        "op": "sort",
+        "by": [
+          { "field": "order.order_id", "direction": "asc" },
+          { "field": "lineitem.line_number", "direction": "asc" },
+          { "field": "lineitem.part_id", "direction": "asc" }
+        ]
+      },
+      { "op": "limit", "n": 100 },
+      {
+        "op": "project",
+        "fields": [
+          "customer.customer_id", "customer.segment", "customer.tier",
+          "order.order_id", "order.status",
+          "lineitem.line_number", "lineitem.part_id", "part.name", "part.brand",
+          "lineitem.quantity", "lineitem.extended_price", "part.stock"
+        ]
+      }
+    ]
+  },
+  "etl": {
+    "sql": "SELECT customer_id, segment, tier, order_id, status, line_number, part_id, part_name AS name, part_brand AS brand, quantity, extended_price, stock FROM dv_etl.lineitem_flat WHERE total > 300000 AND segment = 'retail' AND quantity <= 5 ORDER BY order_id ASC, line_number ASC, part_id ASC LIMIT 100",
+    "outputMap": {
+      "customer_id": "customer.customer_id",
+      "segment": "customer.segment",
+      "tier": "customer.tier",
+      "order_id": "order.order_id",
+      "status": "order.status",
+      "line_number": "lineitem.line_number",
+      "part_id": "lineitem.part_id",
+      "name": "part.name",
+      "brand": "part.brand",
+      "quantity": "lineitem.quantity",
+      "extended_price": "lineitem.extended_price",
+      "stock": "part.stock"
+    }
+  },
+  "expected": {
+    "fields": {
+      "customer.customer_id": "int",
+      "customer.segment": "string",
+      "customer.tier": "string",
+      "order.order_id": "int",
+      "order.status": "string",
+      "lineitem.line_number": "int",
+      "lineitem.part_id": "int",
+      "part.name": "string",
+      "part.brand": "string",
+      "lineitem.quantity": "decimal",
+      "lineitem.extended_price": "decimal",
+      "part.stock": "int"
+    },
+    "orderBy": [
+      { "field": "order.order_id", "direction": "asc" },
+      { "field": "lineitem.line_number", "direction": "asc" },
+      { "field": "lineitem.part_id", "direction": "asc" }
+    ],
+    "numericTolerance": 1e-5
+  }
+}

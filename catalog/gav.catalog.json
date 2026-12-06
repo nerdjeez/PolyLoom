@@ -1,0 +1,853 @@
+{
+  "catalogVersion": "catalog-1.0.0",
+  "gavVersion": "2026.1",
+  "physical": {
+    "postgres": {
+      "database": "dv_rel",
+      "description": "Relasi inti transaksional TPC-H (customer, orders) + skema materialisasi dv_etl"
+    },
+    "mysql": {
+      "database": "dv_mysql",
+      "description": "Data master & relasi pendukung TPC-H (lineitem, part, partsupp, supplier, nation, region)"
+    },
+    "mongodb": {
+      "database": "dv",
+      "description": "Atribut semi-terstruktur (customer_ext, order_ext) + koleksi JSON sintetis"
+    },
+    "redis": {
+      "database": "0",
+      "description": "Key-value lookup profil pelanggan & stok produk (bind lookup)"
+    }
+  },
+  "entities": {
+    "customer": {
+      "key": [
+        "customer_id"
+      ],
+      "description": "Pelanggan global: inti PostgreSQL, atribut semi-terstruktur MongoDB, profil Redis.",
+      "attributes": {
+        "customer_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_custkey"
+            },
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "customer_ext",
+              "path": "customer_id"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_name"
+            }
+          ]
+        },
+        "address": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_address"
+            }
+          ]
+        },
+        "nation_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_nationkey"
+            }
+          ]
+        },
+        "phone": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_phone"
+            }
+          ]
+        },
+        "acctbal": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_acctbal"
+            }
+          ]
+        },
+        "market_segment": {
+          "type": "string",
+          "role": "dimension",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "customer",
+              "column": "c_mktsegment"
+            }
+          ]
+        },
+        "email": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "customer_ext",
+              "path": "email"
+            }
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "role": "dimension",
+          "sources": [
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "customer_ext",
+              "path": "segment"
+            }
+          ]
+        },
+        "tier": {
+          "type": "string",
+          "role": "dimension",
+          "bindKey": "customer_id",
+          "sources": [
+            {
+              "source": "redis",
+              "keyPattern": "customer:{customer_id}:profile",
+              "kind": "hash",
+              "field": "tier"
+            }
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "bindKey": "customer_id",
+          "sources": [
+            {
+              "source": "redis",
+              "keyPattern": "customer:{customer_id}:profile",
+              "kind": "hash",
+              "field": "channel"
+            }
+          ]
+        },
+        "loyalty_score": {
+          "type": "int",
+          "role": "measure",
+          "bindKey": "customer_id",
+          "sources": [
+            {
+              "source": "redis",
+              "keyPattern": "customer:{customer_id}:profile",
+              "kind": "hash",
+              "field": "loyalty_score"
+            }
+          ]
+        }
+      }
+    },
+    "order": {
+      "key": [
+        "order_id"
+      ],
+      "description": "Pesanan global: inti PostgreSQL, status & riwayat MongoDB.",
+      "attributes": {
+        "order_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_orderkey"
+            },
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "order_ext",
+              "path": "order_id"
+            }
+          ]
+        },
+        "customer_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_custkey"
+            },
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "order_ext",
+              "path": "customer_id"
+            }
+          ]
+        },
+        "total": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_totalprice"
+            }
+          ]
+        },
+        "order_date": {
+          "type": "date",
+          "role": "dimension",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_orderdate"
+            }
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_orderpriority"
+            }
+          ]
+        },
+        "core_status": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "postgres",
+              "table": "orders",
+              "column": "o_orderstatus"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "role": "dimension",
+          "sources": [
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "order_ext",
+              "path": "status"
+            }
+          ]
+        },
+        "history": {
+          "type": "json",
+          "sources": [
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "order_ext",
+              "path": "history"
+            }
+          ]
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "sources": [
+            {
+              "source": "mongodb",
+              "database": "dv",
+              "collection": "order_ext",
+              "path": "updated_at"
+            }
+          ]
+        }
+      }
+    },
+    "lineitem": {
+      "key": [
+        "order_id",
+        "line_number"
+      ],
+      "description": "Baris item pesanan (MySQL).",
+      "attributes": {
+        "order_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_orderkey"
+            }
+          ]
+        },
+        "line_number": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_linenumber"
+            }
+          ]
+        },
+        "part_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_partkey"
+            }
+          ]
+        },
+        "supplier_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_suppkey"
+            }
+          ]
+        },
+        "quantity": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_quantity"
+            }
+          ]
+        },
+        "extended_price": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_extendedprice"
+            }
+          ]
+        },
+        "discount": {
+          "type": "decimal",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_discount"
+            }
+          ]
+        },
+        "tax": {
+          "type": "decimal",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_tax"
+            }
+          ]
+        },
+        "return_flag": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_returnflag"
+            }
+          ]
+        },
+        "line_status": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_linestatus"
+            }
+          ]
+        },
+        "ship_date": {
+          "type": "date",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "lineitem",
+              "column": "l_shipdate"
+            }
+          ]
+        }
+      }
+    },
+    "part": {
+      "key": [
+        "part_id"
+      ],
+      "description": "Data master part (MySQL) + stok produk (Redis bind lookup).",
+      "attributes": {
+        "part_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_partkey"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_name"
+            }
+          ]
+        },
+        "brand": {
+          "type": "string",
+          "role": "dimension",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_brand"
+            }
+          ]
+        },
+        "type": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_type"
+            }
+          ]
+        },
+        "size": {
+          "type": "int",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_size"
+            }
+          ]
+        },
+        "retail_price": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "part",
+              "column": "p_retailprice"
+            }
+          ]
+        },
+        "stock": {
+          "type": "int",
+          "role": "measure",
+          "bindKey": "part_id",
+          "sources": [
+            {
+              "source": "redis",
+              "keyPattern": "product:{part_id}:stock",
+              "kind": "hash",
+              "field": "stock"
+            }
+          ]
+        },
+        "warehouse": {
+          "type": "string",
+          "bindKey": "part_id",
+          "sources": [
+            {
+              "source": "redis",
+              "keyPattern": "product:{part_id}:stock",
+              "kind": "hash",
+              "field": "warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "supplier": {
+      "key": [
+        "supplier_id"
+      ],
+      "attributes": {
+        "supplier_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_suppkey"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_name"
+            }
+          ]
+        },
+        "address": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_address"
+            }
+          ]
+        },
+        "phone": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_phone"
+            }
+          ]
+        },
+        "acctbal": {
+          "type": "decimal",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_acctbal"
+            }
+          ]
+        },
+        "nation_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "supplier",
+              "column": "s_nationkey"
+            }
+          ]
+        }
+      }
+    },
+    "nation": {
+      "key": [
+        "nation_id"
+      ],
+      "attributes": {
+        "nation_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "nation",
+              "column": "n_nationkey"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "nation",
+              "column": "n_name"
+            }
+          ]
+        },
+        "region_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "nation",
+              "column": "n_regionkey"
+            }
+          ]
+        }
+      }
+    },
+    "region": {
+      "key": [
+        "region_id"
+      ],
+      "attributes": {
+        "region_id": {
+          "type": "int",
+          "role": "key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "region",
+              "column": "r_regionkey"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "region",
+              "column": "r_name"
+            }
+          ]
+        }
+      }
+    },
+    "partsupp": {
+      "key": [
+        "part_id",
+        "supplier_id"
+      ],
+      "attributes": {
+        "part_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "partsupp",
+              "column": "ps_partkey"
+            }
+          ]
+        },
+        "supplier_id": {
+          "type": "int",
+          "role": "join_key",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "partsupp",
+              "column": "ps_suppkey"
+            }
+          ]
+        },
+        "avail_qty": {
+          "type": "int",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "partsupp",
+              "column": "ps_availqty"
+            }
+          ]
+        },
+        "supply_cost": {
+          "type": "decimal",
+          "role": "measure",
+          "sources": [
+            {
+              "source": "mysql",
+              "table": "partsupp",
+              "column": "ps_supplycost"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "relationships": [
+    {
+      "from": "order.customer_id",
+      "to": "customer.customer_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "lineitem.order_id",
+      "to": "order.order_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "lineitem.part_id",
+      "to": "part.part_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "lineitem.supplier_id",
+      "to": "supplier.supplier_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "partsupp.part_id",
+      "to": "part.part_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "partsupp.supplier_id",
+      "to": "supplier.supplier_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "supplier.nation_id",
+      "to": "nation.nation_id",
+      "type": "many-to-one"
+    },
+    {
+      "from": "nation.region_id",
+      "to": "region.region_id",
+      "type": "many-to-one"
+    }
+  ],
+  "capabilities": {
+    "postgres": {
+      "kind": "postgres",
+      "canScan": true,
+      "canFilter": true,
+      "filterOperators": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "in",
+        "not_in",
+        "like",
+        "is_null",
+        "is_not_null"
+      ],
+      "canProject": true,
+      "canSort": true,
+      "canLimit": true,
+      "canAggregate": [
+        "count",
+        "sum",
+        "avg",
+        "min",
+        "max"
+      ],
+      "canSameSourceJoin": true,
+      "canReturning": true,
+      "canBatchLookup": false,
+      "maxLimit": 100000
+    },
+    "mysql": {
+      "kind": "mysql",
+      "canScan": true,
+      "canFilter": true,
+      "filterOperators": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "in",
+        "not_in",
+        "like",
+        "is_null",
+        "is_not_null"
+      ],
+      "canProject": true,
+      "canSort": true,
+      "canLimit": true,
+      "canAggregate": [
+        "count",
+        "sum",
+        "avg",
+        "min",
+        "max"
+      ],
+      "canSameSourceJoin": true,
+      "canReturning": false,
+      "canBatchLookup": false,
+      "maxLimit": 100000
+    },
+    "mongodb": {
+      "kind": "mongodb",
+      "canScan": true,
+      "canFilter": true,
+      "filterOperators": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "in",
+        "not_in",
+        "like",
+        "is_null",
+        "is_not_null"
+      ],
+      "canProject": true,
+      "canSort": true,
+      "canLimit": true,
+      "canAggregate": [
+        "count",
+        "sum",
+        "avg",
+        "min",
+        "max"
+      ],
+      "canSameSourceJoin": true,
+      "canReturning": true,
+      "canBatchLookup": false,
+      "maxLimit": 100000
+    },
+    "redis": {
+      "kind": "redis",
+      "canScan": false,
+      "canFilter": false,
+      "filterOperators": [],
+      "canProject": true,
+      "canSort": false,
+      "canLimit": false,
+      "canAggregate": [],
+      "canSameSourceJoin": false,
+      "canReturning": false,
+      "canBatchLookup": true
+    }
+  }
+}

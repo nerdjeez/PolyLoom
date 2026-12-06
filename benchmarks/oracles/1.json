@@ -1,0 +1,63 @@
+{
+  "sf": "1",
+  "generatedAt": "2026-12-01T03:01:25.216Z",
+  "duckdbVersion": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "scenarios": {
+    "q1": {
+      "checksum": "sha256:f0fc7ef3a88b81c6cc2d9da159bbfacd9027386602867b1bd7acded6d30c6ddf",
+      "rowCount": 100,
+      "fields": {
+        "customer.customer_id": "int",
+        "customer.name": "string",
+        "customer.market_segment": "string",
+        "customer.acctbal": "decimal",
+        "customer.nation_id": "int"
+      },
+      "durationMs": 37.41
+    },
+    "q2": {
+      "checksum": "sha256:6bb8ee1d3effdb8d030f912d94f766289063f49829433905ac9ccc353e5597cb",
+      "rowCount": 100,
+      "fields": {
+        "customer.customer_id": "int",
+        "customer.name": "string",
+        "customer.email": "string",
+        "customer.segment": "string",
+        "order.order_id": "int",
+        "order.total": "decimal",
+        "order.status": "string"
+      },
+      "durationMs": 56.39
+    },
+    "q3": {
+      "checksum": "sha256:4b6d9fd84455b85d77e471b2325b426ce3809807dbcda40f2e892ba17560f198",
+      "rowCount": 100,
+      "fields": {
+        "customer.customer_id": "int",
+        "customer.segment": "string",
+        "customer.tier": "string",
+        "order.order_id": "int",
+        "order.status": "string",
+        "lineitem.line_number": "int",
+        "lineitem.part_id": "int",
+        "part.name": "string",
+        "part.brand": "string",
+        "lineitem.quantity": "decimal",
+        "lineitem.extended_price": "decimal",
+        "part.stock": "int"
+      },
+      "durationMs": 70.12
+    },
+    "q4": {
+      "checksum": "sha256:a4e7be6fce2bf41066fcf8452b7abc1fb01a16c6939350b7fdea7338c7a717ff",
+      "rowCount": 8,
+      "fields": {
+        "customer.segment": "string",
+        "order.priority": "string",
+        "revenue": "decimal",
+        "order_count": "int"
+      },
+      "durationMs": 48.05
+    }
+  }
+}

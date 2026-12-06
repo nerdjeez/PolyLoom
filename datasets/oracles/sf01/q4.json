@@ -1,0 +1,45 @@
+{
+  "scenario": "q4",
+  "sf": "0.1",
+  "rowCount": 8,
+  "sha256": "92ebd3d3228629f3915d06831a76ccf2fcb19fbfe57bacf7a913cde7a1877879",
+  "checksum": "sha256:92ebd3d3228629f3915d06831a76ccf2fcb19fbfe57bacf7a913cde7a1877879",
+  "fieldTypes": {
+    "customer.segment": "string",
+    "order.priority": "string",
+    "revenue": "decimal",
+    "order_count": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.segment": "retail",
+      "order.priority": "2-HIGH",
+      "revenue": 170850134.43,
+      "order_count": 516
+    },
+    {
+      "customer.segment": "retail",
+      "order.priority": "1-URGENT",
+      "revenue": 161679096.3,
+      "order_count": 488
+    },
+    {
+      "customer.segment": "wholesale",
+      "order.priority": "2-HIGH",
+      "revenue": 105650350.96,
+      "order_count": 320
+    },
+    {
+      "customer.segment": "wholesale",
+      "order.priority": "1-URGENT",
+      "revenue": 103919438.1,
+      "order_count": 313
+    },
+    {
+      "customer.segment": "enterprise",
+      "order.priority": "1-URGENT",
+      "revenue": 74162267.43,
+      "order_count": 225
+    }
+  ]
+}

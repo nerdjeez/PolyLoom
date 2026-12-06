@@ -1,0 +1,51 @@
+{
+  "scenario": "q1",
+  "sf": "1",
+  "rowCount": 100,
+  "sha256": "f0fc7ef3a88b81c6cc2d9da159bbfacd9027386602867b1bd7acded6d30c6ddf",
+  "checksum": "sha256:f0fc7ef3a88b81c6cc2d9da159bbfacd9027386602867b1bd7acded6d30c6ddf",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.name": "string",
+    "customer.market_segment": "string",
+    "customer.acctbal": "decimal",
+    "customer.nation_id": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 61453,
+      "customer.name": "Customer#000061453",
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": 9999.99,
+      "customer.nation_id": 15
+    },
+    {
+      "customer.customer_id": 129934,
+      "customer.name": "Customer#000129934",
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": 9999.59,
+      "customer.nation_id": 5
+    },
+    {
+      "customer.customer_id": 43044,
+      "customer.name": "Customer#000043044",
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": 9999.49,
+      "customer.nation_id": 2
+    },
+    {
+      "customer.customer_id": 63655,
+      "customer.name": "Customer#000063655",
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": 9999.47,
+      "customer.nation_id": 19
+    },
+    {
+      "customer.customer_id": 34605,
+      "customer.name": "Customer#000034605",
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": 9998.45,
+      "customer.nation_id": 17
+    }
+  ]
+}

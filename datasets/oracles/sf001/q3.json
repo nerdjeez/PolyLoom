@@ -1,0 +1,93 @@
+{
+  "scenario": "q3",
+  "sf": "0.01",
+  "rowCount": 55,
+  "sha256": "a21661ce5e5e8e437c30a57da9dbe96bc77985c60d9cc2632a380d4071a72326",
+  "checksum": "sha256:a21661ce5e5e8e437c30a57da9dbe96bc77985c60d9cc2632a380d4071a72326",
+  "fieldTypes": {
+    "customer.customer_id": "int",
+    "customer.segment": "string",
+    "customer.tier": "string",
+    "order.order_id": "int",
+    "order.status": "string",
+    "lineitem.line_number": "int",
+    "lineitem.part_id": "int",
+    "part.name": "string",
+    "part.brand": "string",
+    "lineitem.quantity": "decimal",
+    "lineitem.extended_price": "decimal",
+    "part.stock": "int"
+  },
+  "sampleRows": [
+    {
+      "customer.customer_id": 286,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 68,
+      "order.status": "paid",
+      "lineitem.line_number": 1,
+      "lineitem.part_id": 71,
+      "part.name": "violet firebrick cream peru white",
+      "part.brand": "Brand#33",
+      "lineitem.quantity": 3,
+      "lineitem.extended_price": 2913.21,
+      "part.stock": 828
+    },
+    {
+      "customer.customer_id": 1192,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 1888,
+      "order.status": "shipped",
+      "lineitem.line_number": 5,
+      "lineitem.part_id": 1596,
+      "part.name": "steel sky peru navy lavender",
+      "part.brand": "Brand#43",
+      "lineitem.quantity": 4,
+      "lineitem.extended_price": 5990.36,
+      "part.stock": 139
+    },
+    {
+      "customer.customer_id": 935,
+      "customer.segment": "retail",
+      "customer.tier": "silver",
+      "order.order_id": 2690,
+      "order.status": "paid",
+      "lineitem.line_number": 6,
+      "lineitem.part_id": 1881,
+      "part.name": "puff snow floral drab powder",
+      "part.brand": "Brand#52",
+      "lineitem.quantity": 3,
+      "lineitem.extended_price": 5348.64,
+      "part.stock": 610
+    },
+    {
+      "customer.customer_id": 514,
+      "customer.segment": "retail",
+      "customer.tier": "bronze",
+      "order.order_id": 6722,
+      "order.status": "paid",
+      "lineitem.line_number": 5,
+      "lineitem.part_id": 921,
+      "part.name": "khaki yellow plum cyan forest",
+      "part.brand": "Brand#11",
+      "lineitem.quantity": 4,
+      "lineitem.extended_price": 7287.68,
+      "part.stock": 627
+    },
+    {
+      "customer.customer_id": 184,
+      "customer.segment": "retail",
+      "customer.tier": "silver",
+      "order.order_id": 10470,
+      "order.status": "shipped",
+      "lineitem.line_number": 6,
+      "lineitem.part_id": 1117,
+      "part.name": "salmon saddle mint snow antique",
+      "part.brand": "Brand#13",
+      "lineitem.quantity": 1,
+      "lineitem.extended_price": 1018.11,
+      "part.stock": 217
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "q1",
+  "title": "Q1 — Single-source selective filter (PostgreSQL)",
+  "type": "read",
+  "sources": ["postgres"],
+  "unified": {
+    "from": "customer",
+    "where": {
+      "customer.market_segment": "BUILDING",
+      "customer.acctbal": { "gt": 1000 }
+    },
+    "select": ["customer.customer_id", "customer.name", "customer.market_segment", "customer.acctbal", "customer.nation_id"],
+    "orderBy": [
+      { "field": "customer.acctbal", "direction": "desc" },
+      { "field": "customer.customer_id", "direction": "asc" }
+    ],
+    "limit": 100
+  },
+  "nativePlan": {
+    "steps": [
+      {
+        "id": "pg_customer",
+        "source": "postgres",
+        "kind": "sql",
+        "sql": "SELECT c_custkey AS customer_id, c_name AS name, c_mktsegment AS market_segment, c_acctbal AS acctbal, c_nationkey AS nation_id FROM customer WHERE c_mktsegment = 'BUILDING' AND c_acctbal > 1000 ORDER BY c_acctbal DESC, c_custkey ASC LIMIT 100",
+        "outputMap": {
+          "customer_id": "customer.customer_id",
+          "name": "customer.name",
+          "market_segment": "customer.market_segment",
+          "acctbal": "customer.acctbal",
+          "nation_id": "customer.nation_id"
+        }
+      }
+    ],
+    "merge": [
+      { "op": "sort", "by": [{ "field": "customer.acctbal", "direction": "desc" }, { "field": "customer.customer_id", "direction": "asc" }] },
+      { "op": "limit", "n": 100 },
+      { "op": "project", "fields": ["customer.customer_id", "customer.name", "customer.market_segment", "customer.acctbal", "customer.nation_id"] }
+    ]
+  },
+  "etl": {
+    "sql": "SELECT customer_id, name, market_segment, acctbal, nation_id FROM dv_etl.customer_flat WHERE market_segment = 'BUILDING' AND acctbal > 1000 ORDER BY acctbal DESC, customer_id ASC LIMIT 100",
+    "outputMap": {
+      "customer_id": "customer.customer_id",
+      "name": "customer.name",
+      "market_segment": "customer.market_segment",
+      "acctbal": "customer.acctbal",
+      "nation_id": "customer.nation_id"
+    }
+  },
+  "expected": {
+    "fields": {
+      "customer.customer_id": "int",
+      "customer.name": "string",
+      "customer.market_segment": "string",
+      "customer.acctbal": "decimal",
+      "customer.nation_id": "int"
+    },
+    "orderBy": [
+      { "field": "customer.acctbal", "direction": "desc" },
+      { "field": "customer.customer_id", "direction": "asc" }
+    ],
+    "numericTolerance": 1e-5
+  }
+}
